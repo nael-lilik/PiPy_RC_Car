@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+mag_cal.json
+.vscode/
+node_modules/
+dist/
+.DS_Store
+rc_brain.log
+*.log
+/*.pyc

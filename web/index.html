@@ -1,0 +1,175 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>RC Car Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    :root{ --bg:#0f1720; --panel:#0b1220; --accent:#ff5722; --muted:#9aa6b2; }
+    html,body{height:100%;margin:0;font-family:Inter, Arial, sans-serif;background:var(--bg);color:#e6eef6}
+  .container{display:flex;flex-direction:row;height:100vh;overflow:hidden}
+  #map{flex:1 1 65%;min-width:360px;height:100%;position:relative;border-left:1px solid rgba(255,255,255,0.02)}
+  .sidebar{flex:0 0 360px;max-width:420px;padding:12px;box-sizing:border-box;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));overflow:auto;transition:width 0.25s ease,padding 0.25s ease}
+  /* collapsed sidebar state */
+  .container.sidebar-collapsed .sidebar{flex:0 0 48px;max-width:48px;padding:8px}
+  /* hide sidebar children except the collapse button when collapsed */
+  .container.sidebar-collapsed .sidebar > *:not(#btnToggleSidebar){display:none}
+  .container.sidebar-collapsed .sidebar #btnToggleSidebar{display:block;margin:6px auto}
+    #hud{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.06));padding:12px;border-radius:8px;margin-bottom:12px;border:1px solid rgba(255,255,255,0.03)}
+    #hud h4{margin:0 0 8px 0;font-size:14px}
+    .hud-row{display:flex;align-items:center;gap:8px}
+    .hud-values{font-family:monospace;font-size:13px;line-height:1.4}
+    .status-dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+    .status-ok{background:#57d06b}
+    .status-no{background:#ff6b6b}
+    #telemetry{margin-bottom:12px}
+    pre#tele{max-height:160px;overflow:auto;background:#071018;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.03)}
+    button{background:var(--accent);color:#fff;border:none;padding:6px 8px;border-radius:6px;cursor:pointer}
+    button[disabled]{opacity:0.5}
+  /* button variants */
+  .btn{display:inline-block;padding:6px 8px;border-radius:6px;border:none;cursor:pointer}
+  .btn-primary{background:#ff5722;color:#fff}
+  .btn-success{background:#43b047;color:#fff}
+  .btn-warning{background:#f59a23;color:#111}
+  .btn-danger{background:#e03b3b;color:#fff}
+  .btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--muted)}
+    #mission-editor{background:transparent;border-radius:6px;padding:8px}
+    #wpList{max-height:220px;overflow:auto;padding-left:18px}
+    .car-icon{width:40px;height:40px}
+    /* responsive */
+    @media (max-width:900px){.container{flex-direction:column}.sidebar{flex-basis:auto;width:100%;max-height:45vh}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="map"></div>
+    <aside class="sidebar">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+        <button id="btnToggleSidebar" class="btn btn-ghost" title="Collapse sidebar">«</button>
+      </div>
+      <section id="hud" aria-live="polite">
+        <h4>IMU HUD</h4>
+        <div class="hud-row">
+          <div id="horizonWrap" style="flex:0 0 140px;">
+            <svg id="horizon" width="140" height="70" viewBox="-70 -35 140 70" aria-hidden="true">
+              <defs><clipPath id="circleClip"><circle r="32" cx="0" cy="0"/></clipPath></defs>
+              <g id="hGroup" transform="translate(0,0)">
+                <rect x="-70" y="-35" width="140" height="70" fill="#87ceeb"/>
+                <rect x="-70" y="0" width="140" height="70" fill="#8b5a2b"/>
+                <g id="horizonLine" clip-path="url(#circleClip)">
+                  <line x1="-70" y1="0" x2="70" y2="0" stroke="#fff" stroke-width="1.5"/>
+                </g>
+              </g>
+              <circle r="32" cx="0" cy="0" fill="none" stroke="#fff" stroke-width="1.2"/>
+            </svg>
+          </div>
+          <div class="hud-values" style="flex:1">
+            Yaw: <span id="hudYaw">-</span>°<br>
+            Pitch: <span id="hudPitch">-</span>°<br>
+            Roll: <span id="hudRoll">-</span>°
+          </div>
+          <div style="flex:0 0 70px; text-align:center;">
+            <svg id="compass" width="64" height="64" viewBox="-32 -32 64 64" style="display:block;margin:0 auto;">
+              <circle r="28" cx="0" cy="0" fill="rgba(255,255,255,0.02)" stroke="#ddd" stroke-width="1"/>
+              <g id="compassNeedle">
+                <path d="M0 -20 L4 0 L0 -6 L-4 0 Z" fill="#ff4444"/>
+                <path d="M0 20 L4 0 L0 6 L-4 0 Z" fill="#444"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div style="height:8px"></div>
+        <div class="hud-row">
+          <div class="hud-values">Battery: <span id="hudBattery">-</span>V</div>
+          <div class="hud-values">HDOP: <span id="hudHdop">-</span></div>
+        </div>
+        <div style="height:8px"></div>
+        <div style="font-size:13px">
+          <strong>IMU Status</strong><br>
+          <span id="stHasMpu">?</span> MPU &nbsp; <span id="stHasMag">?</span> Mag<br>
+          <span id="stAccel">?</span> Accel &nbsp; <span id="stGyro">?</span> Gyro &nbsp; <span id="stMag">?</span> MagRead
+        </div>
+      </section>
+
+      <section id="telemetry">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px">
+          <button id="btnConnect" class="btn btn-primary">Connect WS</button>
+          <div style="font-size:13px;color:var(--muted);">Status: <span id="status">disconnected</span></div>
+          <div style="margin-left:auto;font-size:12px;color:var(--muted)"><button id="btnToggleDebug" class="btn btn-ghost">Show JSON</button></div>
+        </div>
+        <div id="telePretty" style="background:#071018;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.03);font-family:monospace;font-size:13px;line-height:1.4;max-height:160px;overflow:auto">
+          <div><strong>yaw:</strong> <span id="val_yaw">-</span>°</div>
+          <div><strong>pitch:</strong> <span id="val_pitch">-</span>°</div>
+          <div><strong>roll:</strong> <span id="val_roll">-</span>°</div>
+          <div><strong>lat,lon:</strong> <span id="val_lat">-</span>, <span id="val_lon">-</span></div>
+          <div><strong>speed:</strong> <span id="val_speed">-</span> m/s</div>
+          <div><strong>battery:</strong> <span id="val_batt">-</span> V</div>
+          <div><strong>hdop:</strong> <span id="val_hdop">-</span></div>
+          <div style="margin-top:6px"><strong>IMU:</strong> <span id="val_has_mpu">-</span> <span id="val_has_mag">-</span></div>
+        </div>
+        <pre id="tele" style="display:none;max-height:160px;overflow:auto;background:#071018;padding:8px;border-radius:6px;border:1px solid rgba(255,255,255,0.03)">waiting...</pre>
+      </section>
+
+      <section id="mission-editor">
+        <h3 style="margin-top:12px">Mission Editor</h3>
+        <p style="margin:4px 0 8px 0;color:var(--muted);font-size:13px">Click on the map to add waypoints. Drag markers to adjust.</p>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
+          <button id="btnUpload">Upload Mission</button>
+          <button id="btnStart">Start Mission</button>
+          <button id="btnStop">Stop Mission</button>
+          <button id="btnClear">Clear Waypoints</button>
+          <button id="btnSave">Save</button>
+          <button id="btnLoad">Load</button>
+          <button id="btnExportJson">Export</button>
+          <button id="btnImportJson">Import</button>
+          <button id="btnExportGpx">GPX</button>
+        </div>
+        <div style="margin-bottom:8px;display:flex;align-items:center;gap:8px">
+          <button id="btnCalMag">Calibrate Mag</button>
+          <span id="calMagStatus">idle</span>
+        </div>
+        <div style="margin-bottom:8px;border-top:1px dashed rgba(255,255,255,0.04);padding-top:8px">
+          <h4 style="margin:4px 0">Connect to RC (WiFi)</h4>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;gap:6px;align-items:center">
+              <label style="width:80px;font-size:13px">Iface</label>
+              <select id="rcIface" style="flex:1;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit">
+                <option value="wlan1">wlan1</option>
+              </select>
+              <button id="btnDetectIface" class="btn btn-ghost" style="margin-left:6px">Detect</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <label style="width:80px;font-size:13px">SSID</label>
+              <input id="rcSsid" value="ESP-RC" style="flex:1;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" />
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <label style="width:80px;font-size:13px">Password</label>
+              <input id="rcPsk" value="12345678" type="password" style="flex:1;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" />
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <label style="width:80px;font-size:13px">RC IP</label>
+              <input id="rcIp" value="192.168.4.1" style="flex:1;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" />
+            </div>
+            <div style="display:flex;gap:6px;align-items:center">
+              <label style="width:80px;font-size:13px">Brain IP</label>
+              <input id="brainIp" value="192.168.4.200" style="flex:1;padding:6px;border-radius:6px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit" />
+            </div>
+            <div style="display:flex;gap:6px">
+              <button id="btnConnectRc" class="btn btn-primary">Connect to RC</button>
+              <button id="btnDisconnectRc" class="btn btn-ghost">Disconnect</button>
+              <div id="rcConnStatus" style="margin-left:auto;color:var(--muted);font-size:13px">idle</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-bottom:8px">Current WP: <span id="currentWp">-</span></div>
+        <ol id="wpList"></ol>
+        <input id="importFile" type="file" accept="application/json" style="display:none" />
+      </section>
+    </aside>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
+            <h3 style="margin-top:12px">Mission Editor</h3>

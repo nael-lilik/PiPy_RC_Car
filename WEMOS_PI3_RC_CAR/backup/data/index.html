@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no" />
+  <title>RC Remote</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header: ping + koneksi + fullscreen -->
+  <div id="header">
+    <div id="pingContainer"><div id="pingBar"></div></div>
+    <div id="wsDot"></div>
+    <button id="fsBtn" aria-label="Fullscreen">⛶</button>
+  </div>
+
+  <!-- Indikator semua channel (CH0–CH7) dalam satu baris grid -->
+  <div id="bars">
+    <div class="barRow"><div class="bar" id="bar0"></div><span id="val0">0</span></div>
+    <div class="barRow"><div class="bar" id="bar1"></div><span id="val1">0</span></div>
+    <div class="barRow"><div class="bar" id="bar2"></div><span id="val2">0</span></div>
+    <div class="barRow"><div class="bar" id="bar3"></div><span id="val3">0</span></div>
+    <div class="barRow"><div class="bar" id="bar4"></div><span id="val4">0</span></div>
+    <div class="barRow"><div class="bar" id="bar5"></div><span id="val5">0</span></div>
+    <div class="barRow"><div class="bar" id="bar6"></div><span id="val6">0</span></div>
+    <div class="barRow"><div class="bar" id="bar7"></div><span id="val7">0</span></div>
+  </div>
+
+  <!-- Joystick kiri & kanan, extra controls di tengah -->
+  <div id="controls">
+    <!-- Steering (kiri/kanan) -->
+    <div class="joystick" id="joySteer">
+      <div class="stick" id="stickSteer"></div>
+    </div>
+
+    <!-- Extra CH5–CH8 -->
+    <div id="extra">
+      <div class="extraCh">
+        <label>CH5</label>
+        <input type="range" min="0" max="1023" value="0" id="ch4">
+      </div>
+      <div class="extraCh">
+        <label>CH6</label>
+        <input type="range" min="0" max="1023" value="0" id="ch5">
+      </div>
+      <div class="extraCh">
+        <label>CH7</label>
+        <input type="checkbox" id="ch6">
+      </div>
+      <div class="extraCh">
+        <label>CH8</label>
+        <input type="checkbox" id="ch7">
+      </div>
+    </div>
+
+    <!-- Throttle (maju/mundur) -->
+    <div class="joystick" id="joyThrottle">
+      <div class="stick" id="stickThrottle"></div>
+    </div>
+  </div>
+
+  <!-- Mode -->
+  <div id="modes">
+    <button id="btnJoy" class="active">Joystick</button>
+    <button id="btnGyro">Gyro</button>
+    <button id="centerBtn">Center</button>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

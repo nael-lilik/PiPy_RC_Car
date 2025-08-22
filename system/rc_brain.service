@@ -1,0 +1,21 @@
+[Unit]
+Description=Pi RC Brain WebSocket + Mission Controller
+After=network.target
+
+[Service]
+Type=simple
+# Optional environment file (copied to /etc/default/rc_brain). The leading '-'
+# allows the unit to start even if the file does not exist.
+EnvironmentFile=-/etc/default/rc_brain
+
+# Runtime user: use 'root' by default. Do not use variable expansion in User field
+# because systemd does not support it; to change the user, edit /etc/systemd/system/rc_brain.service
+User=root
+WorkingDirectory=/home/nael/PiPy_RC_Car
+# ExecStart uses the repo defaults; adjust /etc/default/rc_brain if you need different args
+ExecStart=/usr/bin/python3 /home/nael/PiPy_RC_Car/src/rc_brain.py --hw
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target

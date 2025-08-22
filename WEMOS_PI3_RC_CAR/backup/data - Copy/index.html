@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>RC Remote</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Panel atas -->
+  <div class="top-panel card">
+    <div class="row space-between">
+      <div class="row"><span class="label">WS</span><span id="wsDot" class="dot"></span></div>
+      <div class="row">
+        <button class="btn small" id="btnJoy">Steer: Joystick</button>
+        <button class="btn small" id="btnGyro">Steer: Gyro</button>
+        <button class="btn small" id="centerBtn">Center</button>
+        <button class="btn small" id="fsBtn">⛶</button>
+      </div>
+    </div>
+
+    <!-- Mode switch CH1–CH4 -->
+    <div class="mode-switch">
+      <label>CH1 <select id="mode1"><option value="pwm">PWM</option><option value="relay">Relay</option></select></label>
+      <label>CH2 <select id="mode2"><option value="pwm">PWM</option><option value="relay">Relay</option></select></label>
+      <label>CH3 <select id="mode3"><option value="pwm">PWM</option><option value="relay">Relay</option></select></label>
+      <label>CH4 <select id="mode4"><option value="pwm">PWM</option><option value="relay">Relay</option></select></label>
+    </div>
+
+    <!-- Horizontal bars -->
+    <div class="h-bars">
+      <div class="hbar-box"><span class="ch">CH1</span><div class="hbar"><div class="hfill" id="bar0"></div></div><span class="num" id="val0">0</span></div>
+      <div class="hbar-box"><span class="ch">CH2</span><div class="hbar"><div class="hfill" id="bar1"></div></div><span class="num" id="val1">0</span></div>
+      <div class="hbar-box"><span class="ch">CH3</span><div class="hbar"><div class="hfill" id="bar2"></div></div><span class="num" id="val2">0</span></div>
+      <div class="hbar-box"><span class="ch">CH4</span><div class="hbar"><div class="hfill" id="bar3"></div></div><span class="num" id="val3">0</span></div>
+    </div>
+  </div>
+
+  <!-- Joystick area -->
+  <div class="joystick-area">
+    <div class="joystick" id="joySteer">
+      <div class="stick" id="stickSteer"></div>
+    </div>
+    <div class="joystick" id="joyThrottle">
+      <div class="stick" id="stickThrottle"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

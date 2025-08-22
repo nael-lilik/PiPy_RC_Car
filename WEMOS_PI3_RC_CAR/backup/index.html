@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+  <title>ESP RC — Drone UI</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="modes" id="modes" aria-hidden="false"></div>
+    </header>
+
+    <main class="main">
+      <section class="controls">
+        <div class="joy-wrap">
+          <div id="joyL" class="joystick" aria-label="Left joystick">
+            <div class="stick" id="stickL" role="img" aria-hidden="true"></div>
+          </div>
+          <div class="joy-caption">Left <small>CH1 X / CH2 Y</small></div>
+        </div>
+
+        <div class="center-actions">
+          <div class="ping-meter" id="pingMeter" title="Ping (ms)">
+            <div class="ping-fill" id="pingFill"></div>
+          </div>
+
+          <div class="conn-dot-wrap">
+            <span id="wsDot" class="dot red" aria-hidden="true"></span>
+          </div>
+
+          <button id="fsBtn" class="btn fs" title="Fullscreen">⛶</button>
+        </div>
+
+        <div class="joy-wrap">
+          <div id="joyR" class="joystick" aria-label="Right joystick">
+            <div class="stick" id="stickR" role="img" aria-hidden="true"></div>
+          </div>
+          <div class="joy-caption">Right <small>CH3 X / CH4 Y</small></div>
+        </div>
+      </section>
+
+      <section id="bottom" class="bottom" aria-live="polite"></section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
